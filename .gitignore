@@ -1,0 +1,47 @@
+# Виртуальное окружение Python
+venv/
+env/
+ENV/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Файлы с секретами (ВАЖНО!)
+.env
+.env.local
+.env.production
+.env.development
+
+# Базы данных
+*.db
+*.sqlite3
+
+# Docker
+*.log
+docker-compose.override.yml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Тесты
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Дистрибутивы
+dist/
+build/
+*.egg-info/
+
+# Логи
+logs/
+*.log

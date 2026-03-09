@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # PostgreSQL база данных
+  db:
+    image: postgres:15
+    container_name: auth-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-auth_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - auth-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-auth_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Наше FastAPI приложение
+  app:
+    build: .
+    container_name: auth-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app  # для разработки (горячая перезагрузка)
+    env_file:
+      - .env  # все секреты из .env файла
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-auth_db}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - auth-network
+    restart: unless-stopped
+
+# Сети для связи контейнеров
+networks:
+  auth-network:
+    driver: bridge
+
+# Хранилище данных PostgreSQL
+volumes:
+  postgres_data:
+    name: auth_postgres_data
